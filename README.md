@@ -1,5 +1,11 @@
 # Aplicație pentru evidența și gestiunea activității dintr-un club sportiv
 
+**Disciplina:** Proiectare Software  
+**Student:** Tămășan Bogdan  
+**Grupa:** [Completează grupa]  
+
+---
+
 ## 1. Enunțul temei
 Scopul acestui proiect este realizarea documentației de proiectare software pentru o aplicație dedicată **evidenței și gestiunii activității dintr-un club sportiv**. Aplicația își propune să digitalizeze procesele administrative și operaționale ale clubului: gestionarea membrilor, emiterea și reînnoirea abonamentelor, programarea antrenamentelor de grup sau individuale, evidența plăților și monitorizarea prezenței (check-in).
 
@@ -12,7 +18,7 @@ Scopul acestui proiect este realizarea documentației de proiectare software pen
   * Autentificare securizată bazată pe roluri (*Administrator/Recepționer*, *Antrenor*, *Membru*).
   * Crearea, editarea și dezactivarea conturilor de membri și antrenori.
 * **Gestiunea abonamentelor și plăților:**
-  * Definirea tipurilor de abonamente (ex: Lunar Fitness, Nelimitat, Pachet 10 ședințe).
+  * Definirea tipurilor de abonamente (ex: Full Access Lunar, Pachet 10 ședințe, Abonament Anual VIP).
   * Asocierea abonamentelor la membri, urmărirea datei de expirare și înregistrarea plăților.
 * **Programarea antrenamentelor și claselor:**
   * Crearea orarului de antrenamente de către antrenori sau administratori.
@@ -65,10 +71,10 @@ flowchart LR
     Membru --> UC1
     Membru --> UC8
     Membru --> UC9
-
-``` 
-### 3.2. Diagrama claselor (Class Diagram)
 ```
+
+### 3.2. Diagrama claselor (Class Diagram)
+```mermaid
 classDiagram
     class Utilizator {
         +int idUtilizator
@@ -133,8 +139,9 @@ classDiagram
     Membru "1" --> "0..*" Rezervare : efectueaza
     Antrenament "1" --> "0..*" Rezervare : contine
 ```
+
 ### 3.3. Diagrama de secvență (Sequence Diagram – Rezervare Antrenament)
-```
+```mermaid
 sequenceDiagram
     actor M as Membru
     participant UI as Interfață Web
@@ -158,8 +165,9 @@ sequenceDiagram
         UI-->>M: Afișează mesaj de eroare
     end
 ```
+
 ### 3.4. Diagrama de stare (State Diagram – Ciclul de viață al unui Abonament)
-```
+```mermaid
 stateDiagram-v2
     [*] --> InAsteptare : Creare abonament
     InAsteptare --> Activ : Confirmare plată
@@ -171,8 +179,9 @@ stateDiagram-v2
     Anulat --> [*]
     Expirat --> [*]
 ```
+
 ### 3.5. Diagrama de activitate (Activity Diagram – Procesul de Check-in)
-```
+```mermaid
 flowchart TD
     A([Start: Membrul ajunge la recepție]) --> B[Scanare card / Introducere ID membru]
     B --> C{Există membrul în sistem?}
@@ -185,3 +194,51 @@ flowchart TD
     E -- Da --> I
     I --> J[Permitere acces în club] --> Z
 ```
+
+---
+
+## 4. Modul de implementare (Propunere arhitecturală)
+*(Conform cerințelor, aplicația nu se implementează efectiv, ci se definește arhitectura propusă.)*
+
+* **Arhitectură:** Model Client–Server pe 3 niveluri (3-Tier Architecture: Presentation, Business Logic, Data Access), bazat pe arhitectura **MVC (Model-View-Controller)**.
+* **Frontend (Interfață):** HTML5, CSS3, JavaScript (sau React) pentru o interfață responsivă.
+* **Backend (Logică de business):** Python (FastAPI / Django) sau Java (Spring Boot), expunând un API RESTful securizat prin token-uri JWT.
+* **Bază de date:** Bază de date relațională (PostgreSQL / MySQL) pentru stocarea structurată a membrilor, abonamentelor, plăților și rezervărilor.
+
+---
+
+## 5. Interfețele proiectului
+
+### 5.1. Interfața de Autentificare (Login)
+Permite accesul securizat în sistem pe baza adresei de email, parolei și rolului utilizatorului (*Administrator*, *Antrenor*, *Membru*).
+
+![Interfața de Autentificare](login.png)
+
+### 5.2. Dashboard Administrator / Recepție
+Oferă o imagine de ansamblu asupra activității zilnice (membri activi, check-in-uri, abonamente care expiră, încasări), bară de validare rapidă a accesului și tabel cu ultimele intrări.
+
+![Dashboard Administrator](dashboard.png)
+
+### 5.3. Interfața de Programare Antrenamente (Orar Membru)
+Afișează clasele disponibile pe zile, antrenorul, numărul de locuri libere și permite rezervarea sau anularea unui loc.
+
+![Orar Antrenamente](orar.png)
+
+---
+
+## 6. Modul de utilizare
+
+* **Pentru Administrator / Recepționer:**
+  1. Se autentifică în aplicație cu contul de administrator.
+  2. La sosirea unui membru, introduce numele sau ID-ul în bara de **Check-in Rapid** pentru a valida accesul.
+  3. Pentru clienți noi, accesează secțiunea **Membri**, completează datele și asociază un abonament prin înregistrarea plății.
+  4. Accesează secțiunea **Rapoarte** pentru a urmări încasările și abonamentele active.
+
+* **Pentru Antrenor:**
+  1. Se autentifică în sistem și accesează secțiunea **Orar Antrenamente**.
+  2. Creează sau actualizează sesiunile de antrenament și verifică lista membrilor înscriși la fiecare clasă.
+
+* **Pentru Membru:**
+  1. Se autentifică în portalul web/mobil.
+  2. Verifică valabilitatea abonamentului propriu în antetul portalului.
+  3. Accesează **Orar Antrenamente**, alege ziua și clasa dorită și apasă **Rezervă loc** (sau **Anulează rezervarea** dacă nu mai poate participa).
