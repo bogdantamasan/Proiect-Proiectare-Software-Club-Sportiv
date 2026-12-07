@@ -212,17 +212,17 @@ flowchart TD
 ### 5.1. Interfața de Autentificare (Login)
 Permite accesul securizat în sistem pe baza adresei de email, parolei și rolului utilizatorului (*Administrator*, *Antrenor*, *Membru*).
 
-![Interfața de Autentificare](login.png.png)
+![Interfața de Autentificare](login.png)
 
 ### 5.2. Dashboard Administrator / Recepție
 Oferă o imagine de ansamblu asupra activității zilnice (membri activi, check-in-uri, abonamente care expiră, încasări), bară de validare rapidă a accesului și tabel cu ultimele intrări.
 
-![Dashboard Administrator](dashboard.png.png)
+![Dashboard Administrator](dashboard.png)
 
 ### 5.3. Interfața de Programare Antrenamente (Orar Membru)
 Afișează clasele disponibile pe zile, antrenorul, numărul de locuri libere și permite rezervarea sau anularea unui loc.
 
-![Orar Antrenamente](orar.png.png)
+![Orar Antrenamente](orar.png)
 
 ---
 
