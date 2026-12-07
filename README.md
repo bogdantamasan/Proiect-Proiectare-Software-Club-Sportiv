@@ -2,7 +2,7 @@
 
 **Disciplina:** Proiectare Software  
 **Student:** Tămășan Bogdan  
-**Grupa:** [Completează grupa]  
+**Grupa:** a III-a  
 
 ---
 
