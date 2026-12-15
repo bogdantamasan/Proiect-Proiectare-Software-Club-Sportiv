@@ -194,6 +194,109 @@ flowchart TD
     E -- Da --> I
     I --> J[Permitere acces în club] --> Z
 ```
+### 3.6. Diagrama obiectelor (Object Diagram)
+```mermaid
+classDiagram
+    class m1["m1 : Membru"] {
+        idUtilizator = 1042
+        nume = "Andrei Popescu"
+        email = "andrei@email.ro"
+        telefon = "0740123456"
+    }
+    class ab1["ab1 : Abonament"] {
+        idAbonament = 501
+        tip = "Full Access Lunar"
+        pret = 250.0
+        status = "Activ"
+    }
+    class p1["p1 : Plata"] {
+        idPlata = 889
+        suma = 250.0
+        metodaPlata = "Card"
+    }
+    class r1["r1 : Rezervare"] {
+        idRezervare = 310
+        status = "Confirmata"
+    }
+    class a1["a1 : Antrenament"] {
+        idAntrenament = 15
+        denumire = "CrossFit & Forta"
+        capacitateMaxima = 15
+    }
+
+    m1 --> ab1 : detine
+    ab1 --> p1 : achitat prin
+    m1 --> r1 : efectueaza
+    r1 --> a1 : pentru
+```
+
+### 3.7. Diagrama de colaborare (Collaboration Diagram – Rezervare Antrenament)
+```mermaid
+flowchart LR
+    M[":Membru"]
+    UI[":InterfataWeb"]
+    Ctrl[":ControllerRezervari"]
+    DB[":BazaDeDate"]
+
+    M -- "1: selecteazaAntrenament()" --> UI
+    UI -- "2: cerereRezervare(idM, idA)" --> Ctrl
+    Ctrl -- "3: verificaAbonament(idM)" --> DB
+    Ctrl -- "4: verificaLocuri(idA)" --> DB
+    Ctrl -- "5: salveazaRezervare()" --> DB
+    Ctrl -- "6: confirmareRezervare()" --> UI
+    UI -- "7: afiseazaMesajSucces()" --> M
+```
+
+### 3.8. Diagrama componentelor (Component Diagram)
+```mermaid
+flowchart TB
+    subgraph Frontend["&lt;&lt;component&gt;&gt; Interfață Web / Mobil"]
+        UI_Auth["Modul Autentificare"]
+        UI_Admin["Modul Recepție & Dashboard"]
+        UI_Orar["Modul Orar & Rezervări"]
+    end
+
+    subgraph Backend["&lt;&lt;component&gt;&gt; Server Aplicație (API REST)"]
+        API_Auth["Serviciu Autentificare & JWT"]
+        API_Membri["Serviciu Gestiune Membri & Plăți"]
+        API_Orar["Serviciu Programare & Check-in"]
+        API_Raport["Serviciu Raportare"]
+    end
+
+    subgraph Data["&lt;&lt;component&gt;&gt; Nivel Date"]
+        DB[("Bază de Date Relațională<br/>PostgreSQL / MySQL")]
+    end
+
+    UI_Auth --> API_Auth
+    UI_Admin --> API_Membri
+    UI_Admin --> API_Raport
+    UI_Orar --> API_Orar
+
+    API_Auth --> DB
+    API_Membri --> DB
+    API_Orar --> DB
+    API_Raport --> DB
+```
+### 3.9. Diagrama de desfășurare (Deployment Diagram)
+```mermaid
+flowchart LR
+    subgraph Client["&lt;&lt;device&gt;&gt; Dispozitiv Client (PC Recepție / Mobil)"]
+        Browser["Browser Web<br/>(Chrome / Opera / Safari)"]
+    end
+
+    subgraph AppServer["&lt;&lt;server&gt;&gt; Server Aplicație (Cloud / VPS)"]
+        WebSrv["Server Web<br/>(Nginx)"]
+        BackendSrv["API Backend<br/>(FastAPI / Spring Boot)"]
+        WebSrv --> BackendSrv
+    end
+
+    subgraph DBServer["&lt;&lt;server&gt;&gt; Server Bază de Date"]
+        DBMS[("PostgreSQL / MySQL")]
+    end
+
+    Browser -- "HTTPS (TLS)" --> WebSrv
+    BackendSrv -- "TCP/IP (SQL)" --> DBMS
+```
 
 ---
 
