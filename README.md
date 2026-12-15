@@ -7,28 +7,38 @@
 ---
 
 ## 1. Enunțul temei
-Scopul acestui proiect este realizarea documentației de proiectare software pentru o aplicație dedicată **evidenței și gestiunii activității dintr-un club sportiv**. Aplicația își propune să digitalizeze procesele administrative și operaționale ale clubului: gestionarea membrilor, emiterea și reînnoirea abonamentelor, programarea antrenamentelor de grup sau individuale, evidența plăților și monitorizarea prezenței (check-in).
+Scopul acestui proiect este realizarea documentației de proiectare software pentru o aplicație dedicată **evidenței și gestiunii activității dintr-un club sportiv multidisciplinar**. Aplicația își propune să digitalizeze procesele administrative și operaționale ale clubului: gestionarea membrilor, administrarea secțiilor și a tipurilor de sporturi oferite, emiterea și reînnoirea abonamentelor, programarea antrenamentelor de grup sau individuale, evidența plăților și monitorizarea prezenței (check-in).
 
 ---
 
 ## 2. Specificațiile aplicației
 
-### 2.1. Cerințe funcționale
+### 2.1. Tipuri de sporturi gestionate în club
+Aplicația permite definirea și administrarea mai multor discipline sportive, grupate pe categorii:
+* **Sporturi de echipă:** Fotbal, Baschet, Volei, Handbal
+* **Sporturi individuale & acvatice:** Înot, Atletism, Tenis de câmp, Tenis de masă
+* **Fitness & Pregătire fizică:** Fitness & Forță, CrossFit, Functional Training, Pilates
+* **Sporturi de contact:** Box, Kickboxing, Judo / Arte Marțiale
+
+### 2.2. Cerințe funcționale
 * **Gestiunea utilizatorilor și autentificare:**
   * Autentificare securizată bazată pe roluri (*Administrator/Recepționer*, *Antrenor*, *Membru*).
   * Crearea, editarea și dezactivarea conturilor de membri și antrenori.
+* **Gestiunea tipurilor de sporturi (secții):**
+  * Adăugarea, modificarea și organizarea disciplinelor sportive pe categorii și săli/terenuri alocate.
+  * Asocierea antrenorilor și a tipurilor de abonamente la unul sau mai multe sporturi.
 * **Gestiunea abonamentelor și plăților:**
-  * Definirea tipurilor de abonamente (ex: Full Access Lunar, Pachet 10 ședințe, Abonament Anual VIP).
+  * Definirea tipurilor de abonamente (ex: Full Access Lunar, Abonament Înot, Pachet 10 ședințe CrossFit, Abonament Fotbal Juniori).
   * Asocierea abonamentelor la membri, urmărirea datei de expirare și înregistrarea plăților.
 * **Programarea antrenamentelor și claselor:**
-  * Crearea orarului de antrenamente de către antrenori sau administratori.
-  * Rezervarea și anularea locurilor la antrenamente de către membri, cu verificarea capacității sălii.
+  * Crearea orarului de antrenamente pe fiecare sport în parte de către antrenori sau administratori.
+  * Filtrarea orarului după tipul de sport și rezervarea/anularea locurilor de către membri, cu verificarea capacității sălii sau terenului.
 * **Evidența prezenței (Check-in):**
-  * Validarea accesului în club la recepție pe baza statusului abonamentului (Activ / Expirat).
+  * Validarea accesului în club la recepție pe baza statusului abonamentului (Activ / Expirat) și a sportului inclus.
 * **Raportare:**
-  * Generarea de rapoarte privind încasările lunare, abonamentele active și gradul de ocupare al claselor.
+  * Generarea de rapoarte privind încasările lunare, abonamentele active și popularitatea fiecărui tip de sport.
 
-### 2.2. Cerințe non-funcționale
+### 2.3. Cerințe non-funcționale
 * **Performanță:** Timp de răspuns sub 2 secunde pentru operațiile de check-in și căutare membri.
 * **Securitate:** Parole criptate (hashing) și control strict al accesului pe roluri (RBAC).
 * **Disponibilitate:** Aplicația web trebuie să fie accesibilă 24/7 pentru rezervările membrilor.
@@ -48,13 +58,14 @@ flowchart LR
     subgraph Sistem Club Sportiv
         UC1(Autentificare)
         UC2(Gestiune Membri)
-        UC3(Gestiune Abonamente & Plăți)
-        UC4(Check-in / Validare Acces)
-        UC5(Generare Rapoarte)
-        UC6(Gestionare Orar Antrenamente)
-        UC7(Vizualizare Listă Participanți)
-        UC8(Rezervare / Anulare Antrenament)
-        UC9(Vizualizare Status Abonament)
+        UC3(Gestiune Tipuri de Sporturi)
+        UC4(Gestiune Abonamente & Plăți)
+        UC5(Check-in / Validare Acces)
+        UC6(Generare Rapoarte)
+        UC7(Gestionare Orar Antrenamente)
+        UC8(Vizualizare Listă Participanți)
+        UC9(Rezervare / Anulare Antrenament)
+        UC10(Vizualizare Status Abonament)
     end
 
     Admin --> UC1
@@ -63,14 +74,15 @@ flowchart LR
     Admin --> UC4
     Admin --> UC5
     Admin --> UC6
+    Admin --> UC7
 
     Antrenor --> UC1
-    Antrenor --> UC6
     Antrenor --> UC7
+    Antrenor --> UC8
 
     Membru --> UC1
-    Membru --> UC8
     Membru --> UC9
+    Membru --> UC10
 ```
 
 ### 3.2. Diagrama claselor (Class Diagram)
@@ -96,6 +108,15 @@ classDiagram
         +String specializare
         +creeazaAntrenament() void
         +vizualizeazaParticipanti() List
+    }
+
+    class Sport {
+        +int idSport
+        +String denumire
+        +String categorie
+        +String locatie
+        +String descriere
+        +obtineAntrenamente() List
     }
 
     class Abonament {
@@ -135,6 +156,8 @@ classDiagram
     Utilizator <|-- Antrenor
     Membru "1" --> "0..*" Abonament : detine
     Abonament "1" --> "1" Plata : achitat prin
+    Abonament "0..*" --> "1..*" Sport : ofera acces la
+    Sport "1" --> "0..*" Antrenament : include
     Antrenor "1" --> "0..*" Antrenament : coordoneaza
     Membru "1" --> "0..*" Rezervare : efectueaza
     Antrenament "1" --> "0..*" Rezervare : contine
@@ -148,7 +171,7 @@ sequenceDiagram
     participant Ctrl as Controller Rezervări
     participant DB as Bază de Date
 
-    M->>UI: Selectează antrenament și apasă "Rezervă"
+    M->>UI: Filtrează după sport, selectează antrenament și apasă "Rezervă"
     UI->>Ctrl: cerereRezervare(idMembru, idAntrenament)
     Ctrl->>DB: verificaAbonamentActiv(idMembru)
     DB-->>Ctrl: Abonament Activ
@@ -194,6 +217,7 @@ flowchart TD
     E -- Da --> I
     I --> J[Permitere acces în club] --> Z
 ```
+
 ### 3.6. Diagrama obiectelor (Object Diagram)
 ```mermaid
 classDiagram
@@ -214,6 +238,12 @@ classDiagram
         suma = 250.0
         metodaPlata = "Card"
     }
+    class s1["s1 : Sport"] {
+        idSport = 3
+        denumire = "CrossFit"
+        categorie = "Fitness & Pregatire fizica"
+        locatie = "Sala A"
+    }
     class r1["r1 : Rezervare"] {
         idRezervare = 310
         status = "Confirmata"
@@ -226,6 +256,8 @@ classDiagram
 
     m1 --> ab1 : detine
     ab1 --> p1 : achitat prin
+    ab1 --> s1 : include
+    s1 --> a1 : are
     m1 --> r1 : efectueaza
     r1 --> a1 : pentru
 ```
@@ -253,13 +285,13 @@ flowchart TB
     subgraph Frontend["&lt;&lt;component&gt;&gt; Interfață Web / Mobil"]
         UI_Auth["Modul Autentificare"]
         UI_Admin["Modul Recepție & Dashboard"]
-        UI_Orar["Modul Orar & Rezervări"]
+        UI_Orar["Modul Sporturi, Orar & Rezervări"]
     end
 
     subgraph Backend["&lt;&lt;component&gt;&gt; Server Aplicație (API REST)"]
         API_Auth["Serviciu Autentificare & JWT"]
         API_Membri["Serviciu Gestiune Membri & Plăți"]
-        API_Orar["Serviciu Programare & Check-in"]
+        API_Orar["Serviciu Sporturi, Programare & Check-in"]
         API_Raport["Serviciu Raportare"]
     end
 
@@ -277,6 +309,7 @@ flowchart TB
     API_Orar --> DB
     API_Raport --> DB
 ```
+
 ### 3.9. Diagrama de desfășurare (Deployment Diagram)
 ```mermaid
 flowchart LR
@@ -306,7 +339,7 @@ flowchart LR
 * **Arhitectură:** Model Client–Server pe 3 niveluri (3-Tier Architecture: Presentation, Business Logic, Data Access), bazat pe arhitectura **MVC (Model-View-Controller)**.
 * **Frontend (Interfață):** HTML5, CSS3, JavaScript (sau React) pentru o interfață responsivă.
 * **Backend (Logică de business):** Python (FastAPI / Django) sau Java (Spring Boot), expunând un API RESTful securizat prin token-uri JWT.
-* **Bază de date:** Bază de date relațională (PostgreSQL / MySQL) pentru stocarea structurată a membrilor, abonamentelor, plăților și rezervărilor.
+* **Bază de date:** Bază de date relațională (PostgreSQL / MySQL) pentru stocarea structurată a membrilor, sporturilor, abonamentelor, plăților și rezervărilor.
 
 ---
 
@@ -323,7 +356,7 @@ Oferă o imagine de ansamblu asupra activității zilnice (membri activi, check-
 ![Dashboard Administrator](dashboard.png)
 
 ### 5.3. Interfața de Programare Antrenamente (Orar Membru)
-Afișează clasele disponibile pe zile, antrenorul, numărul de locuri libere și permite rezervarea sau anularea unui loc.
+Afișează clasele disponibile pe zile și discipline sportive (CrossFit, Functional Training, Înot etc.), antrenorul, numărul de locuri libere și permite rezervarea sau anularea unui loc.
 
 ![Orar Antrenamente](orar.png)
 
@@ -333,15 +366,16 @@ Afișează clasele disponibile pe zile, antrenorul, numărul de locuri libere ș
 
 * **Pentru Administrator / Recepționer:**
   1. Se autentifică în aplicație cu contul de administrator.
-  2. La sosirea unui membru, introduce numele sau ID-ul în bara de **Check-in Rapid** pentru a valida accesul.
-  3. Pentru clienți noi, accesează secțiunea **Membri**, completează datele și asociază un abonament prin înregistrarea plății.
-  4. Accesează secțiunea **Rapoarte** pentru a urmări încasările și abonamentele active.
+  2. Configurează tipurile de sporturi și abonamentele aferente din panoul de administrare.
+  3. La sosirea unui membru, introduce numele sau ID-ul în bara de **Check-in Rapid** pentru a valida accesul.
+  4. Pentru clienți noi, accesează secțiunea **Membri**, completează datele și asociază un abonament prin înregistrarea plății.
+  5. Accesează secțiunea **Rapoarte** pentru a urmări încasările și activitatea pe fiecare sport.
 
 * **Pentru Antrenor:**
   1. Se autentifică în sistem și accesează secțiunea **Orar Antrenamente**.
-  2. Creează sau actualizează sesiunile de antrenament și verifică lista membrilor înscriși la fiecare clasă.
+  2. Creează sau actualizează sesiunile de antrenament pentru sportul pe care îl coordonează și verifică lista membrilor înscriși.
 
 * **Pentru Membru:**
   1. Se autentifică în portalul web/mobil.
   2. Verifică valabilitatea abonamentului propriu în antetul portalului.
-  3. Accesează **Orar Antrenamente**, alege ziua și clasa dorită și apasă **Rezervă loc** (sau **Anulează rezervarea** dacă nu mai poate participa).
+  3. Accesează **Orar Antrenamente**, filtrează după tipul de sport și ziua dorită și apasă **Rezervă loc** (sau **Anulează rezervarea** dacă nu mai poate participa).
